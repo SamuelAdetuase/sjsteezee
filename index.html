@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SJ STEEZE Store</title>
+<style>
+/* ------------------ GLOBAL ------------------ */
+body {margin:0;font-family:Arial,sans-serif;background:#000;color:#fff;scroll-behavior:smooth;}
+a {color:white;text-decoration:none;}
+a:hover {color:#ccc;}
+
+/* ------------------ HEADER ------------------ */
+header{position:sticky;top:0;background:#000;display:flex;justify-content:space-between;align-items:center;padding:15px 30px;z-index:1000;border-bottom:1px solid #fff;}
+header h1{margin:0;font-size:36px;cursor:pointer;}
+nav a{margin-left:20px;font-weight:bold;cursor:pointer;}
+
+/* ------------------ HERO ------------------ */
+.hero{background:#fff;color:#000;text-align:center;font-size:80px;padding:120px 20px;cursor:pointer;user-select:none;}
+
+/* ------------------ PRODUCTS ------------------ */
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;padding:50px;max-width:1200px;margin:auto;}
+.product-card{background:#111;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(255,255,255,0.1);text-align:center;position:relative;transition:transform 0.3s;}
+.product-card:hover{transform:scale(1.05);}
+.img-wrapper{height:250px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:5px;overflow:hidden;}
+.img-wrapper img{max-height:100%;max-width:100%;object-fit:contain;cursor:pointer;}
+.product-card h3,.product-card p{margin:10px 0;}
+.buy-btn{background:#fff;color:#000;border:none;padding:8px 15px;margin-bottom:10px;border-radius:5px;cursor:pointer;}
+.delete-btn{position:absolute;top:5px;right:5px;background:red;border:none;color:#fff;padding:3px 6px;border-radius:4px;cursor:pointer;display:none;}
+#addProduct{display:none;margin:20px auto;padding:10px 20px;background:#fff;color:#000;border:none;border-radius:5px;cursor:pointer;}
+
+/* ------------------ SECTIONS ------------------ */
+#about,#contact{padding:60px 20px;text-align:center;max-width:900px;margin:auto;}
+[contenteditable]:focus{outline:2px dashed #fff;}
+
+/* ------------------ FOOTER ------------------ */
+footer{background:#000;color:#fff;text-align:center;padding:20px;border-top:1px solid #fff;}
+
+/* ------------------ CHATBOT ------------------ */
+#aiButton{
+position:fixed;bottom:20px;left:20px;width:60px;height:60px;border-radius:50%;background:#000;color:#fff;font-weight:bold;border:none;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.5);z-index:999;
+}
+#chatbot{
+position:fixed;bottom:90px;left:20px;width:280px;height:380px;background:#fff;border-radius:20px;overflow:hidden;display:none;flex-direction:column;box-shadow:0 6px 15px rgba(0,0,0,0.4);z-index:999;
+}
+#chatHeader{background:#000;color:#fff;text-align:center;padding:12px;font-weight:bold;cursor:move;}
+#chatMessages{flex:1;padding:10px;overflow-y:auto;background:#f1f1f1;color:#000;font-size:14px;}
+#chatInput{display:flex;border-top:1px solid #ccc;}
+#chatInput input{flex:1;padding:10px;border:none;outline:none;}
+#chatInput button{background:#000;color:#fff;border:none;padding:10px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+<h1 id="brandName" contenteditable="false">SJ STEEZE</h1>
+<nav>
+<a href="#products">Products</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+
+<section class="hero" id="hero" contenteditable="false">SJ</section>
+
+<section class="products" id="products">
+<!-- Product 1 -->
+<div class="product-card">
+<button class="delete-btn">X</button>
+<div class="img-wrapper">
+<img id="product1" src="https://via.placeholder.com/300x250" alt="Product 1">
+</div>
+<h3 contenteditable="false" id="pname1">Product 1</h3>
+<p contenteditable="false" id="pprice1">$29.99</p>
+<button class="buy-btn" onclick="window.open('https://example.com','_blank')">Buy</button>
+</div>
+
+<!-- Product 2 -->
+<div class="product-card">
+<button class="delete-btn">X</button>
+<div class="img-wrapper">
+<img id="product2" src="https://via.placeholder.com/300x250" alt="Product 2">
+</div>
+<h3 contenteditable="false" id="pname2">Product 2</h3>
+<p contenteditable="false" id="pprice2">$39.99</p>
+<button class="buy-btn" onclick="window.open('https://example.com','_blank')">Buy</button>
+</div>
+</section>
+
+<button id="addProduct">Add New Product</button>
+
+<section id="about">
+<h2 contenteditable="false" id="aboutTitle">About Us</h2>
+<p contenteditable="false" id="aboutText">Welcome to SJ STEEZE! We sell the coolest clothes around.</p>
+</section>
+
+<section id="contact">
+<h2 contenteditable="false" id="contactTitle">Contact Us</h2>
+<p contenteditable="false" id="contactEmail">Email: info@sjsteeze.com</p>
+<p contenteditable="false" id="contactIG">Instagram: @sjsteeze</p>
+</section>
+
+<footer contenteditable="false" id="footerText">&copy; 2025 SJ STEEZE. All Rights Reserved.</footer>
+
+<!-- AI CHAT BUTTON -->
+<button id="aiButton">AI</button>
+
+<!-- CHATBOT WINDOW -->
+<div id="chatbot">
+<div id="chatHeader">SJ Bot</div>
+<div id="chatMessages"></div>
+<div id="chatInput">
+<input type="text" id="userMessage" placeholder="Ask me anything...">
+<button onclick="sendMessage()">Send</button>
+</div>
+</div>
+
+<script>
+// ------------------ PASSWORD PROTECTED EDITING ------------------
+const PASSWORD = "sjsteeze123"; // change to your own password
+let editingEnabled = false;
+
+document.addEventListener("keydown", (e) => {
+  if(e.ctrlKey && e.key === "e"){ // press Ctrl+E to enable editing
+    const pass = prompt("Enter password to edit website:");
+    if(pass === PASSWORD){
+      editingEnabled = true;
+      document.querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable','true'));
+      document.querySelectorAll('.delete-btn').forEach(btn => btn.style.display='inline-block');
+      document.getElementById('addProduct').style.display='inline-block';
+      alert("Edit mode enabled!");
+    } else {
+      alert("Wrong password!");
+    }
+  }
+});
+
+// ------------------ AUTOSAVE ------------------
+const editableElements=document.querySelectorAll('[contenteditable]');
+editableElements.forEach(el=>{
+  if(localStorage.getItem(el.id)) el.innerHTML=localStorage.getItem(el.id);
+  el.addEventListener('input',()=>localStorage.setItem(el.id,el.innerHTML));
+});
+
+// ------------------ IMAGE EDIT ------------------
+function makeImageEditable(imgId){
+  const img=document.getElementById(imgId);
+  if(localStorage.getItem(imgId)) img.src=localStorage.getItem(imgId);
+  img.addEventListener('click',()=>{
+    if(!editingEnabled) return; // Only allow image edit in edit mode
+    const newUrl=prompt("Enter image URL:");
+    if(newUrl){img.src=newUrl;localStorage.setItem(imgId,newUrl);}
+  });
+}
+makeImageEditable('product1');
+makeImageEditable('product2');
+
+// ------------------ ADD/DELETE PRODUCTS ------------------
+const addBtn=document.getElementById('addProduct');
+addBtn.addEventListener('click',()=>{
+  if(!editingEnabled) return;
+  const container=document.getElementById('products');
+  const count=container.children.length+1;
+  const div=document.createElement('div');
+  div.className='product-card';
+  div.innerHTML=`<button class="delete-btn">X</button>
+  <div class="img-wrapper">
+  <img id="product${count}" src="https://via.placeholder.com/300x250" alt="Product ${count}">
+  </div>
+  <h3 contenteditable="true" id="pname${count}">Product ${count}</h3>
+  <p contenteditable="true" id="pprice${count}">$0.00</p>
+  <button class="buy-btn" onclick="window.open('https://example.com','_blank')">Buy</button>`;
+  container.appendChild(div);
+  makeImageEditable(`product${count}`);
+  div.querySelector('.delete-btn').addEventListener('click',()=>div.remove());
+});
+document.querySelectorAll('.delete-btn').forEach(btn=>btn.addEventListener('click',()=>btn.parentElement.remove()));
+
+// ------------------ AI BUTTON TOGGLE ------------------
+const aiButton = document.getElementById('aiButton');
+const chatbot = document.getElementById('chatbot');
+aiButton.addEventListener('click', () => {
+  chatbot.style.display = (chatbot.style.display === 'none') ? 'flex' : 'none';
+});
+
+// ------------------ DRAGGABLE CHATBOT ------------------
+const chatHeader = document.getElementById('chatHeader');
+let isDragging=false, offsetX=0, offsetY=0;
+chatHeader.addEventListener('mousedown', e => {
+  isDragging=true;
+  offsetX = e.clientX - chatbot.offsetLeft;
+  offsetY = e.clientY - chatbot.offsetTop;
+});
+document.addEventListener('mouseup', ()=> isDragging=false);
+document.addEventListener('mousemove', e=>{
+  if(isDragging){
+    chatbot.style.left = e.clientX - offsetX + 'px';
+    chatbot.style.top = e.clientY - offsetY + 'px';
+  }
+});
+
+// ------------------ AI CHATBOT ------------------
+async function sendMessage(){
+  const input=document.getElementById('userMessage');
+  const msg=input.value; if(!msg) return;
+  const messagesDiv=document.getElementById('chatMessages');
+  const userDiv=document.createElement('div'); userDiv.textContent="You: "+msg; messagesDiv.appendChild(userDiv); messagesDiv.scrollTop=messagesDiv.scrollHeight;
+  input.value="";
+  try{
+    const response=await fetch("http://localhost:3000/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:msg})
+    });
+    const data=await response.json();
+    const botDiv=document.createElement('div'); botDiv.textContent="SJ Bot: "+data.reply; messagesDiv.appendChild(botDiv); messagesDiv.scrollTop=messagesDiv.scrollHeight;
+  }catch(e){
+    const errDiv=document.createElement('div'); errDiv.textContent="SJ Bot: Error connecting to AI."; messagesDiv.appendChild(errDiv);
+  }
+}
+</script>
+
+</body>
+</html>
